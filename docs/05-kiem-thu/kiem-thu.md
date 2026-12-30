@@ -2,7 +2,7 @@
 
 [Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
 
-Phiên bản ứng dụng 1.0.0, ngày 29/12/2026. Xem [báo cáo kiểm thử và triển khai đã nộp (PDF)](../nop-bai/25521650_LeMinhNhutTan_KiemthuTrienkhai.pdf).
+Phiên bản ứng dụng 1.0.0, số liệu cập nhật ngày 30/12/2026. Bản đã nộp giữ số liệu lúc nộp (82 test case, 132 lượt): xem [báo cáo kiểm thử và triển khai đã nộp (PDF)](../nop-bai/25521650_LeMinhNhutTan_KiemthuTrienkhai.pdf).
 
 ## 1. Kế hoạch kiểm thử
 
@@ -16,7 +16,7 @@ Không kiểm thử: đổi hoặc hủy tiệc, quản lý tài khoản, cổng
 
 | Mức | Đối tượng | Cách làm | Mã test case |
 | --- | --- | --- | --- |
-| Đơn vị | Hàm tính tiền, ngày trễ, báo cáo; schema đầu vào | Vitest, không cần CSDL | TC-U |
+| Đơn vị | Hàm tính tiền, ngày trễ, báo cáo, giờ ca; schema đầu vào; hàm tải bản xem trước hóa đơn | Vitest, không cần CSDL | TC-U |
 | Tích hợp | Kênh IPC, phân quyền, nghiệp vụ, PostgreSQL thật | Vitest gọi đúng cửa `dispatch.ts` mà ứng dụng dùng | TC-A, TC-F, TC-D |
 | Hệ thống | Hiệu năng, tải đồng thời, phục hồi, bảo mật; toàn bộ ứng dụng qua giao diện | Vitest với 10.000 tiệc; Playwright điều khiển bản build Electron | TC-P, TC-R, TC-S, TC-E |
 | Chấp nhận | Người dùng thực hiện công việc hằng ngày | Chạy theo kịch bản ở mục 6.3 | UAT |
@@ -53,7 +53,7 @@ Dữ liệu kiểm thử nằm trong CSDL riêng (`wedding_test`, `wedding_e2e`)
 
 ## 2. Thiết kế test case
 
-Danh sách đầy đủ nằm ở [test-cases.md](test-cases.md), gồm 82 test case. Chương này trình bày cách chọn chúng.
+Danh sách đầy đủ nằm ở [test-cases.md](test-cases.md), gồm 100 test case. Chương này trình bày cách chọn chúng.
 
 ### 2.1. Phân lớp tương đương
 
@@ -105,7 +105,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    S((Bắt đầu)) --> N1((1)) --> N2((2)) --> N3((3)) --> N4((4)) --> N5((5)) --> N6((6)) --> N7((7)) --> N8((8)) --> N9((9)) --> K((Lưu))
+    S((Bắt đầu)) --> N1((1)) --> N2((2)) --> N3((3)) --> N4((4)) --> N5((5)) --> N6((6)) --> N7((7)) --> N8((8)) --> N9((9)) --> N10((10)) --> N11((11)) --> N12((12)) --> K((Lưu))
     N1 --> X((Từ chối))
     N2 --> X
     N3 --> X
@@ -115,26 +115,32 @@ flowchart LR
     N7 --> X
     N8 --> X
     N9 --> X
+    N10 --> X
+    N11 --> X
+    N12 --> X
 ```
 
-Mỗi nút số là một điều kiện kiểm tra theo thứ tự trong mã nguồn: 1 ngày đã qua, 2 sảnh ngừng dùng, 3 ca ngừng dùng, 4 món ngừng phục vụ, 5 dịch vụ ngừng cung cấp, 6 vượt sức chứa, 7 giá bàn dưới mức tối thiểu, 8 cọc vượt tổng dự kiến, 9 trùng sảnh, ngày và ca.
+Mỗi nút số là một điều kiện kiểm tra theo thứ tự trong mã nguồn: 1 ngày đã qua, 2 sảnh hoặc loại sảnh ngừng dùng, 3 ca ngừng dùng hoặc giờ ca không hợp lệ, 4 tên sảnh hoặc thông tin ca khác lúc nhân viên xem, 5 vượt sức chứa, 6 trùng sảnh, ngày và giao giờ ca, 7 món ngừng phục vụ, 8 tên hoặc giá món vừa đổi, 9 dịch vụ ngừng cung cấp, 10 tên hoặc giá dịch vụ vừa đổi, 11 giá bàn dưới mức tối thiểu, 12 cọc vượt tổng dự kiến.
 
-Độ phức tạp chu trình tính theo số nút quyết định: V(G) = 9 + 1 = 10, nên cần 10 đường cơ sở:
+Độ phức tạp chu trình tính theo số nút quyết định: V(G) = 12 + 1 = 13, nên cần 13 đường cơ sở:
 
 | Đường | Rẽ tại nút | Kết quả | Test case |
 | --- | --- | --- | --- |
 | P1 | 1 | Từ chối vì ngày đã qua | TC-F02-04 |
-| P2 | 2 | Từ chối vì sảnh | TC-F02-08 |
+| P2 | 2 | Từ chối vì sảnh hoặc loại sảnh | TC-F02-08, TC-F06-11 |
 | P3 | 3 | Từ chối vì ca | TC-F02-08 |
-| P4 | 4 | Từ chối vì món ăn | TC-F02-08 |
-| P5 | 5 | Từ chối vì dịch vụ | TC-F02-08 |
-| P6 | 6 | Từ chối vì sức chứa | TC-F02-05 |
-| P7 | 7 | Từ chối vì giá bàn | TC-F02-06 |
-| P8 | 8 | Từ chối vì tiền cọc | TC-F02-07 |
-| P9 | 9 | Từ chối vì trùng lịch | TC-F02-02, 10 |
-| P10 | Không rẽ | Lưu phiếu | TC-F02-01 |
+| P4 | 4 | Từ chối vì sảnh hoặc ca vừa đổi | TC-F02-11 |
+| P5 | 5 | Từ chối vì sức chứa | TC-F02-05 |
+| P6 | 6 | Từ chối vì trùng lịch | TC-F02-02, 10, 11, 12 |
+| P7 | 7 | Từ chối vì món ăn | TC-F02-08 |
+| P8 | 8 | Từ chối vì món vừa đổi | TC-F02-14 |
+| P9 | 9 | Từ chối vì dịch vụ | TC-F02-08 |
+| P10 | 10 | Từ chối vì dịch vụ vừa đổi | TC-F02-13 |
+| P11 | 11 | Từ chối vì giá bàn | TC-F02-06 |
+| P12 | 12 | Từ chối vì tiền cọc | TC-F02-07 |
+| P13 | Không rẽ | Lưu phiếu | TC-F02-01 |
 
-Khi đối chiếu bảng này với bộ test ban đầu, đường P5 chưa có test nào đi qua. TC-F02-08 đã được bổ sung trường hợp dịch vụ ngừng cung cấp.
+Khi đối chiếu với bộ test ban đầu, đường từ chối vì dịch vụ ngừng cung cấp (nay là P9) chưa có test nào đi qua. TC-F02-08 đã được bổ sung trường hợp này.
 
 ## 3. Hiện thực và tự động hóa
 
@@ -142,11 +148,11 @@ Khi đối chiếu bảng này với bộ test ban đầu, đường P5 chưa c�
 
 | Thư mục | Nội dung | Số lượt kiểm tra |
 | --- | --- | --- |
-| `tests/unit` | Quy tắc tính toán, schema | 51 |
-| `tests/integration` | Đăng nhập, phân quyền, F01 đến F06, bảo mật, hiệu năng, phục hồi, đối chiếu script CSDL | 75 |
-| `tests/e2e` | Ứng dụng Electron qua giao diện | 6 |
+| `tests/unit` | Quy tắc tính toán, giờ ca, schema, tải bản xem trước hóa đơn | 65 |
+| `tests/integration` | Đăng nhập, phân quyền, F01 đến F06, bảo mật, hiệu năng, phục hồi, đối chiếu script CSDL | 88 |
+| `tests/e2e` | Ứng dụng Electron qua giao diện | 8 |
 
-Một test case có nhiều bộ dữ liệu được tính là nhiều lượt kiểm tra, nên 82 test case tương ứng 132 lượt.
+Một test case có nhiều bộ dữ liệu được tính là nhiều lượt kiểm tra, nên 100 test case tương ứng 161 lượt.
 
 ### 3.2. Cách chạy lại
 
@@ -176,14 +182,14 @@ Mỗi lần đẩy mã, GitHub Actions chạy ba job:
 
 | Nhóm | Test case | Lượt kiểm tra | Đạt | Không đạt |
 | --- | --- | --- | --- | --- |
-| Đơn vị (TC-U) | 20 | 51 | 51 | 0 |
-| Tích hợp và hệ thống (TC-A, F, D, S, P, R) | 56 | 75 | 75 | 0 |
-| Giao diện (TC-E) | 6 | 6 | 6 | 0 |
-| **Tổng** | **82** | **132** | **132** | **0** |
+| Đơn vị (TC-U) | 23 | 65 | 65 | 0 |
+| Tích hợp và hệ thống (TC-A, F, D, S, P, R) | 69 | 88 | 88 | 0 |
+| Giao diện (TC-E) | 8 | 8 | 8 | 0 |
+| **Tổng** | **100** | **161** | **161** | **0** |
 
-Đây là kết quả của lần chạy cuối, sau khi đã sửa các lỗi ở chương 5. Lần chạy đầu tiên của từng nhóm không đạt hoàn toàn: đơn vị 50/51, tích hợp 64/72 (2 không đạt, 6 bị bỏ qua), giao diện 5/6.
+Đây là kết quả của lần chạy ngày 30/12/2026, sau khi đã sửa các lỗi ở chương 5. Lần chạy đầu tiên của từng nhóm không đạt hoàn toàn: đơn vị 50/51, tích hợp 64/72 (2 không đạt, 6 bị bỏ qua), giao diện 5/6.
 
-Trên CI, cả ba job đều đạt: [lần chạy 52527756544](https://github.com/Acceleratorer/QuanLyNhaHangTiecCuoi/actions/runs/52527756544).
+Trên CI, cả ba job đều đạt: [lần chạy 52704560908](https://github.com/osmanuan/QuanLyNhaHangTiecCuoi/actions/runs/52704560908).
 
 Giới hạn: phần cuối của TC-E-01 (mã hóa kết nối và mở lại ứng dụng) chỉ chạy trên Windows, vì máy Linux của CI không có kho khóa.
 
@@ -191,10 +197,10 @@ Giới hạn: phần cuối của TC-E-01 (mã hóa kết nối và mở lại �
 
 | Chỉ số | Đã chạy | Tỷ lệ |
 | --- | --- | --- |
-| Câu lệnh | 287/297 | 96,63% |
-| Nhánh | 106/120 | 88,33% |
-| Hàm | 114/118 | 96,61% |
-| Dòng | 246/250 | 98,4% |
+| Câu lệnh | 343/354 | 96,89% |
+| Nhánh | 150/163 | 92,02% |
+| Hàm | 128/130 | 98,46% |
+| Dòng | 301/305 | 98,68% |
 
 Đo bằng test đơn vị và tích hợp. Không tính mã do Prisma sinh, phần khởi động Electron (`index.ts`, `connection.ts`) và giao diện; các phần này được kiểm qua E2E nhưng không đo độ phủ.
 
@@ -204,9 +210,9 @@ Giới hạn: phần cuối của TC-E-01 (mã hóa kết nối và mở lại �
 
 | Test case | Chỉ tiêu | Kết quả |
 | --- | --- | --- |
-| TC-P-01 Tra cứu theo tên, 40 lần | p95 dưới 1.000 ms | 15,4 ms |
-| TC-P-02 Báo cáo tháng, 20 lần | p95 dưới 3.000 ms | 14,2 ms |
-| TC-P-03 10 máy trạm, 500 yêu cầu trộn | Không lỗi hệ thống | 0 lỗi, xong trong 2.258 ms |
+| TC-P-01 Tra cứu theo tên, 40 lần | p95 dưới 1.000 ms | 15,3 ms |
+| TC-P-02 Báo cáo tháng, 20 lần | p95 dưới 3.000 ms | 68,3 ms |
+| TC-P-03 10 máy trạm, 500 yêu cầu trộn | Không lỗi hệ thống | 0 lỗi, xong trong 2.581 ms |
 
 Trong TC-P-03 có 10 yêu cầu bị từ chối vì trùng lịch, đúng như thiết kế của test. Thời gian trên chưa gồm độ trễ của mạng nội bộ và thời gian vẽ giao diện. Mười máy trạm được giả lập trong cùng một tiến trình, mỗi máy có nhóm kết nối riêng và gửi 5 yêu cầu một lúc; chưa thử với mười máy thật.
 
@@ -270,7 +276,7 @@ Cả tám lỗi đã sửa và có test giữ lại để chống tái phát.
 | Công cụ | Claude Code (Claude Opus 5.6) |
 | Việc AI làm | Đề xuất test case, viết mã kiểm thử, chạy, phân tích lỗi, soạn thảo tài liệu này |
 | Cách kiểm chứng | Kết quả mong đợi tính tay từ công thức trong SRS; chạy lại trên CI; đối chiếu đường cơ sở với mã nguồn |
-| Hạn chế quan sát được | Bộ test đầu bỏ sót đường P5; test do AI viết có lỗi riêng; AI không thay được người dùng thật trong kiểm thử chấp nhận |
+| Hạn chế quan sát được | Bộ test đầu bỏ sót đường từ chối vì dịch vụ ngừng cung cấp; test do AI viết có lỗi riêng; AI không thay được người dùng thật trong kiểm thử chấp nhận |
 
 Ví dụ kiểm chứng bằng tay: phiếu 10 bàn, giá bàn 1.000.000 đồng, 2 dịch vụ giá 500.000 đồng, cọc 1.000.000 đồng, trả trễ 3 ngày với mức 1%/ngày.
 

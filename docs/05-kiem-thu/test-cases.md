@@ -2,7 +2,7 @@
 
 [Mục lục tài liệu](../README.md) · [Bảng truy vết](../truy-vet.md)
 
-Mã test case trùng với tên test trong thư mục `tests/`. Các ca cũ giữ kết quả ngày 29/12/2026. Các ca bổ sung ngày 30/12/2026 có kết quả chạy cục bộ hoặc được ghi nhận trong GitHub Actions của PR.
+Mã test case trùng với tên test trong thư mục `tests/`. Cột Kết quả ghi theo lần chạy toàn bộ ngày 30/12/2026.
 
 Ưu tiên: Cao là sai thì mất tiền, trùng lịch, lộ dữ liệu hoặc không dùng được; TB là ảnh hưởng một thao tác, có cách làm khác.
 
@@ -34,6 +34,7 @@ Mã test case trùng với tên test trong thư mục `tests/`. Các ca cũ gi�
 | TC-U-20 | NFR-04 | Độ dài mật khẩu mới | 7 và 8 ký tự | Từ chối, nhận | Đạt | TB |
 | TC-U-21 | F06 | Kiểm tra giờ ca | Giờ sai, ca rỗng hoặc qua ngày | Từ chối | Đạt | Cao |
 | TC-U-22 | QĐ2 | Biên giờ ca | Ca liền nhau, giao một phút, lồng nhau, dữ liệu cũ không rõ giờ | Chỉ ca liền nhau được coi là không giao | Đạt | Cao |
+| TC-U-23 | F04 | Bản xem trước khớp ngày đang chọn | Đổi ngày, quay lại ngày cũ, xóa ngày; kết quả của ngày trước về muộn | Nút lưu khóa cho đến khi tải xong bản xem trước của đúng ngày | Đạt | Cao |
 
 ## 2. Đăng nhập
 
@@ -47,6 +48,8 @@ Mã test case trùng với tên test trong thư mục `tests/`. Các ca cũ gi�
 | TC-A-04 | NFR-04 | Tài khoản ngừng hoạt động | Đăng nhập tài khoản đã khóa | Từ chối | Đạt | Cao |
 | TC-A-05 | NFR-04 | Đăng xuất | Đăng xuất rồi gọi chức năng | Phiên bị xóa | Đạt | Cao |
 | TC-A-06 | NFR-04 | Đổi mật khẩu | Sai mật khẩu cũ; đúng mật khẩu cũ | Từ chối; mật khẩu mới có hiệu lực ngay | Đạt | Cao |
+| TC-A-07 | NFR-04 | Mật khẩu khởi tạo | Nạp dữ liệu với mật khẩu trùng nhau; với mật khẩu 4 ký tự | Từ chối cả hai | Đạt | Cao |
+| TC-A-08 | NFR-04 | Mật khẩu riêng từng tài khoản | Đăng nhập `quanly` bằng mật khẩu của `tiepnhan`, rồi bằng mật khẩu đúng | Từ chối, nhận | Đạt | Cao |
 
 ## 3. F01 Quản lý sảnh
 
@@ -105,6 +108,7 @@ Mã test case trùng với tên test trong thư mục `tests/`. Các ca cũ gi�
 | TC-F04-05 | F04 | Một tiệc một hóa đơn | Hai máy lưu cùng lúc, rồi lưu lần nữa | Chỉ một hóa đơn | Đạt | Cao |
 | TC-F04-06 | F04 | Ngày thanh toán | 09/12, 10/12, 15/01, 16/01 | Từ chối, nhận, nhận, từ chối | Đạt | Cao |
 | TC-F04-07 | F04 | Lọc tiệc chưa trả | Một tiệc đã trả, một tiệc chưa | Chỉ hiện tiệc chưa trả | Đạt | TB |
+| TC-F04-08 | QĐ4, QĐ6 | Quy định đổi sau khi xem trước | Xem trước với 1%, đổi thành 2%, lưu; xem trước lại rồi lưu | Lần đầu bị từ chối, chưa có hóa đơn; lần sau lưu đúng tiền phạt mới | Đạt | Cao |
 
 ## 7. F05 Báo cáo tháng
 
@@ -131,6 +135,9 @@ Mã test case trùng với tên test trong thư mục `tests/`. Các ca cũ gi�
 | TC-F06-07 | QĐ2 | Quản lý ca giao giờ | Thêm, sửa, dùng lại ca | Từ chối giao giờ, nhận ca nối tiếp | Đạt | Cao |
 | TC-F06-08 | QĐ2 | Hai quản lý cùng tạo ca | Tạo hai ca mới giao giờ | Chỉ lưu một ca | Đạt | Cao |
 | TC-F06-09 | C08 | Đổi tên sau khi đặt | Đổi tên sảnh, ca, món và dịch vụ rồi lập hóa đơn | Tra cứu, phiếu và hóa đơn giữ thông tin cũ | Đạt | Cao |
+| TC-F06-10 | QĐ6, C01 | Ngừng loại sảnh còn dùng | Xóa loại còn sảnh; chuyển sảnh sang loại B rồi xóa lại | Từ chối, sau đó nhận; phiếu cũ giữ tên loại lúc đặt | Đạt | Cao |
+| TC-F06-11 | QĐ1, QĐ6 | Sảnh thuộc loại đã ngừng | Ngừng loại A thẳng trong CSDL rồi đặt tiệc, tra sảnh trống | Từ chối đặt; sảnh không có trong danh sách | Đạt | Cao |
+| TC-F06-12 | QĐ6, C08 | Đổi giờ ca | Đổi giờ ca Trưa thành 11:00 - 15:00 sau khi có phiếu | Phiếu cũ giữ giờ cũ, phiếu mới dùng giờ mới | Đạt | Cao |
 
 ## 9. Script thiết kế CSDL
 
@@ -180,5 +187,5 @@ Mã test case trùng với tên test trong thư mục `tests/`. Các ca cũ gi�
 | TC-E-04 | F03, F04 | Luồng thanh toán | Tìm tiệc, lập hóa đơn trễ 4 ngày, lưu PDF | Phạt đúng 4%; file PDF hợp lệ | Đạt | Cao |
 | TC-E-05 | F05, F06 | Luồng quản lý | Đổi tỷ lệ phạt, thêm ca, lập báo cáo, xuất CSV | Lưu được; CSV đúng định dạng, ngày dạng năm-tháng-ngày | Đạt | Cao |
 | TC-E-06 | NFR-04 | Cô lập giao diện | Kiểm tra quyền của trang, mở cửa sổ ngoài | Không có Node, không mở được | Đạt | Cao |
-| TC-E-07 | F02 | Đổi giá khi đang lập phiếu | Đổi giá MC trước khi lưu | Cập nhật tổng, giữ số lượng và ghi chú, chỉ lưu sau xác nhận lại | Xem CI | Cao |
-| TC-E-08 | F05 | Lập lại cùng kỳ | Thêm hóa đơn khi đang xem báo cáo rồi bấm lập lại | Màn hình và CSV cùng tăng đúng số tiền | Xem CI | Cao |
+| TC-E-07 | F02 | Đổi giá khi đang lập phiếu | Đổi giá MC trước khi lưu | Cập nhật tổng, giữ số lượng và ghi chú, chỉ lưu sau xác nhận lại | Đạt | Cao |
+| TC-E-08 | F05 | Lập lại cùng kỳ | Thêm hóa đơn khi đang xem báo cáo rồi bấm lập lại | Màn hình và CSV cùng tăng đúng số tiền | Đạt | Cao |

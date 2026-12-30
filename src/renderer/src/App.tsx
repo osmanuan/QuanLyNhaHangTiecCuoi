@@ -1,7 +1,8 @@
 // Khung ứng dụng: kết nối CSDL, đăng nhập, menu theo vai trò và định tuyến màn hình.
 import { useEffect, useState } from 'react'
-import { Navigate, NavLink, Route, Routes } from 'react-router-dom'
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import type { SessionUser } from '../../shared/api'
+import { Icon, Logo, type IconName } from './components/Icon'
 import { ErrorMessage } from './components/ui'
 import { ChangePassword, DbSetup, Login } from './features/Access'
 import { BookingDetail } from './features/BookingDetail'
@@ -18,17 +19,25 @@ import { ROLE_LABEL } from './lib/format'
 type Role = SessionUser['role']
 
 /** Menu chỉ ẩn bớt cho gọn; quyền thật được main process kiểm tra ở từng kênh. */
-const MENU: { to: string; label: string; roles: Role[] }[] = [
-  { to: '/', label: 'Trang chủ', roles: ['RECEPTIONIST', 'CASHIER', 'MANAGER'] },
-  { to: '/dat-tiec', label: 'Nhận đặt tiệc', roles: ['RECEPTIONIST', 'MANAGER'] },
-  { to: '/tra-cuu', label: 'Tra cứu tiệc', roles: ['RECEPTIONIST', 'CASHIER', 'MANAGER'] },
-  { to: '/hoa-don', label: 'Lập hóa đơn', roles: ['CASHIER', 'MANAGER'] },
-  { to: '/sanh', label: 'Danh sách sảnh', roles: ['RECEPTIONIST', 'MANAGER'] },
-  { to: '/bao-cao', label: 'Báo cáo tháng', roles: ['MANAGER'] },
-  { to: '/quy-dinh', label: 'Thay đổi quy định', roles: ['MANAGER'] }
+const MENU: { to: string; label: string; icon: IconName; roles: Role[] }[] = [
+  { to: '/', icon: 'home', label: 'Trang chủ', roles: ['RECEPTIONIST', 'CASHIER', 'MANAGER'] },
+  { to: '/dat-tiec', icon: 'calendar', label: 'Nhận đặt tiệc', roles: ['RECEPTIONIST', 'MANAGER'] },
+  { to: '/tra-cuu', icon: 'search', label: 'Tra cứu tiệc', roles: ['RECEPTIONIST', 'CASHIER', 'MANAGER'] },
+  { to: '/hoa-don', icon: 'receipt', label: 'Lập hóa đơn', roles: ['CASHIER', 'MANAGER'] },
+  { to: '/sanh', icon: 'hall', label: 'Danh sách sảnh', roles: ['RECEPTIONIST', 'MANAGER'] },
+  { to: '/bao-cao', icon: 'chart', label: 'Báo cáo tháng', roles: ['MANAGER'] },
+  { to: '/quy-dinh', icon: 'sliders', label: 'Thay đổi quy định', roles: ['MANAGER'] }
 ]
 
+/** Tên mục menu ứng với trang đang mở, dùng cho dòng vị trí ở đầu trang. */
+function sectionOf(pathname: string): string {
+  if (pathname.startsWith('/tiec/')) return 'Tra cứu tiệc'
+  const item = MENU.find((entry) => entry.to !== '/' && pathname.startsWith(entry.to))
+  return item?.label ?? 'Trang chủ'
+}
+
 export function App() {
+  const { pathname } = useLocation()
   const [connection, setConnection] = useState<'checking' | 'ready' | { error: string }>('checking')
   const [user, setUser] = useState<SessionUser | null>(null)
   const [changingPassword, setChangingPassword] = useState(false)
@@ -56,26 +65,51 @@ export function App() {
   return (
     <div className="shell">
       <aside className="no-print">
-        <p className="brand">Quản lý tiệc cưới</p>
+        <p className="brand">
+          <Logo />
+          <span>
+            Tiệc cưới
+            <small>Quản lý nhà hàng</small>
+          </span>
+        </p>
+        <p className="nav-title">Chức năng</p>
         <nav aria-label="Chức năng">
           {menu.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === '/'}>
+              <Icon name={item.icon} />
               {item.label}
             </NavLink>
           ))}
         </nav>
         <div className="account">
-          <strong>{user.fullName}</strong>
-          {user.fullName !== ROLE_LABEL[user.role] && <span>{ROLE_LABEL[user.role]}</span>}
-          <button type="button" className="link" onClick={() => setChangingPassword(true)}>
+          <div className="profile">
+            <span className="avatar" aria-hidden="true">
+              {user.fullName.trim().charAt(0).toUpperCase()}
+            </span>
+            <span>
+              <strong>{user.fullName}</strong>
+              {user.fullName !== ROLE_LABEL[user.role] && <small>{ROLE_LABEL[user.role]}</small>}
+            </span>
+          </div>
+          <button type="button" className="side-action" onClick={() => setChangingPassword(true)}>
+            <Icon name="key" />
             Đổi mật khẩu
           </button>
-          <button type="button" className="link" onClick={logout}>
+          <button type="button" className="side-action" onClick={logout}>
+            <Icon name="logout" />
             Đăng xuất
           </button>
         </div>
       </aside>
       <main>
+        <div className="topbar no-print">
+          <p className="crumbs">
+            <span>Quản lý tiệc cưới</span>
+            <Icon name="chevron" size={14} />
+            <span>{sectionOf(pathname)}</span>
+          </p>
+          <span className="pill">{ROLE_LABEL[user.role]}</span>
+        </div>
         <ErrorMessage>{error}</ErrorMessage>
         <Routes>
           <Route path="/" element={<Home role={user.role} />} />

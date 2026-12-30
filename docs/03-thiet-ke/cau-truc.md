@@ -18,9 +18,11 @@ src/
 ├── renderer/src/
 │   ├── App.tsx           # menu theo vai trò, định tuyến
 │   ├── features/         # mỗi màn hình một file
-│   ├── components/       # UI dùng chung
+│   ├── components/       # UI dùng chung, biểu tượng SVG
+│   ├── assets/fonts/     # chữ Be Vietnam Pro và giấy phép
 │   └── lib/              # gọi API, định dạng VND và ngày
-└── shared/               # quy tắc tính toán, schema Zod, kiểu của cầu nối IPC
+├── shared/               # quy tắc tính toán, schema Zod, kiểu của cầu nối IPC
+└── demo/                 # bản chạy thử trên trình duyệt, thay main process bằng dữ liệu giả lập
 config/                   # Electron, ESLint, Prettier, Vitest và Playwright
 docker/                   # Docker Compose và ảnh chạy migration
 prisma/                   # prisma.config.ts, schema.prisma, migrations/ và dữ liệu ban đầu
@@ -37,6 +39,7 @@ Chạy các lệnh `pnpm` trong [package.json](../../package.json) từ thư m�
 | --- | --- | --- |
 | Chạy và build Electron | [Electron Vite](../../config/electron.vite.config.ts) | `pnpm dev`, `pnpm build`, `pnpm start` |
 | Đóng gói Windows | [Electron Builder](../../config/electron-builder.config.cjs) | `pnpm dist` |
+| Bản chạy thử một file HTML, dữ liệu giả lập ([src/demo](../../src/demo)) | [Vite](../../config/demo.vite.config.ts) | `pnpm demo:html` |
 | Kiểm tra và định dạng mã | [ESLint](../../config/eslint.config.mjs), [Prettier](../../config/.prettierrc.json) | `pnpm lint`, `pnpm format` |
 | Kiểm thử đơn vị và tích hợp | [Vitest](../../config/vitest.config.mts) | `pnpm test`, `pnpm test:unit`, `pnpm test:integration` |
 | Kiểm thử giao diện trên bản build | [Playwright](../../config/playwright.config.ts) | `pnpm test:e2e` |

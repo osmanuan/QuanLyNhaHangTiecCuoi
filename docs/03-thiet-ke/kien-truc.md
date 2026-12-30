@@ -99,7 +99,7 @@ Khi sửa danh mục ca, giao dịch khóa bảng `shifts` ở chế độ `SHAR
 | --- | --- | --- |
 | NFR-01, 02 | Chỉ mục `event_date`, `paid_at`; giới hạn 200 dòng | TC-P-01, TC-P-02 |
 | NFR-03 | Mỗi máy trạm giữ tối đa 5 kết nối | TC-P-03 |
-| NFR-04 | Một cửa `dispatch.ts`, scrypt có salt | TC-A-01 đến 06, TC-S-01 đến 06 |
+| NFR-04 | Một cửa `dispatch.ts`, scrypt có salt | TC-A-01 đến 08, TC-S-01 đến 06 |
 | NFR-05 | `safeStorage` (DPAPI của Windows) | TC-E-01 |
 | NFR-06 | ADR-03 | TC-F02-10, TC-F04-05 |
 | NFR-07 | Phiếu và chi tiết ghi trong một transaction | TC-R-03 |

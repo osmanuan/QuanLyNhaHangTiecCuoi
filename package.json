@@ -28,6 +28,7 @@
     "test:unit": "vitest run --config config/vitest.config.mts --project unit",
     "test:integration": "vitest run --config config/vitest.config.mts --project integration",
     "test:e2e": "playwright test --config config/playwright.config.ts",
+    "demo:html": "vite build --config config/demo.vite.config.ts",
     "dist": "pnpm build && electron-builder --config config/electron-builder.config.cjs --win --publish never"
   },
   "devDependencies": {

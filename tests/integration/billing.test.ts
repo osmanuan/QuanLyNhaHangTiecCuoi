@@ -50,7 +50,7 @@ describe('F04 Lập hóa đơn', () => {
     })
   })
 
-  it('từ chối lưu nếu quy định đổi sau khi xem trước, cho xác nhận lại', async () => {
+  it('TC-F04-08 từ chối lưu nếu quy định đổi sau khi xem trước, cho xác nhận lại', async () => {
     const bookingId = await newBooking()
     const input = { bookingId, paidAt: '2026-12-23' }
     const preview = await cashier.ok('invoices:preview', input)
@@ -195,7 +195,7 @@ describe('F06 Thay đổi quy định', () => {
     })
   })
 
-  it('chặn ngừng loại còn sảnh dùng và giữ loại trên phiếu cũ sau khi chuyển sảnh', async () => {
+  it('TC-F06-10 chặn ngừng loại còn sảnh dùng và giữ loại trên phiếu cũ sau khi chuyển sảnh', async () => {
     await manager.ok('hallTypes:save', { name: 'Loại thử', minPricePerTable: 1_000_000 })
     const typeA = await db.hallType.findUniqueOrThrow({ where: { name: 'Loại thử' } })
     const typeB = await db.hallType.findUniqueOrThrow({ where: { name: 'B' } })
@@ -215,7 +215,7 @@ describe('F06 Thay đổi quy định', () => {
     expect(await db.hall.findMany({ where: { hallTypeId: typeA.id, isActive: true } })).toHaveLength(0)
   })
 
-  it('không đặt sảnh thuộc loại đã ngừng trong dữ liệu cũ', async () => {
+  it('TC-F06-11 không đặt sảnh thuộc loại đã ngừng trong dữ liệu cũ', async () => {
     const type = await db.hallType.findUniqueOrThrow({ where: { name: 'A' } })
     const data = await bookingData()
     try {
@@ -228,7 +228,7 @@ describe('F06 Thay đổi quy định', () => {
     }
   })
 
-  it('phiếu đã đặt giữ giờ ca cũ khi giờ ca được cập nhật', async () => {
+  it('TC-F06-12 phiếu đã đặt giữ giờ ca cũ khi giờ ca được cập nhật', async () => {
     const bookingId = await newBooking()
     const original = await reception.ok('bookings:get', { id: bookingId })
     const shift = await db.shift.findUniqueOrThrow({ where: { name: 'Trưa' } })

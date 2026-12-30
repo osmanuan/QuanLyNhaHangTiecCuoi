@@ -24,7 +24,7 @@ function Invoice({ date }: { date: string }) {
   return createElement('button', { disabled: !preview.data }, preview.data ? 'Có bản xem trước' : 'Đang tải')
 }
 
-it('khóa lưu ngay khi đổi hoặc xóa ngày, chỉ mở khi bản xem trước đúng ngày đã tải', async () => {
+it('TC-U-23 khóa lưu ngay khi đổi hoặc xóa ngày, chỉ mở khi bản xem trước đúng ngày đã tải', async () => {
   await act(async () => root.render(createElement(Invoice, { date: '2026-12-20' })))
   await act(async () => pending.get('2026-12-20')!({ ok: true, data: { paidAt: '2026-12-20' } }))
   expect(container.querySelector('button')!.disabled).toBe(false)

@@ -22,7 +22,7 @@ describe('Đăng nhập', () => {
     expect(station.session.user?.role).toBe(role)
   })
 
-  it('không chấp nhận mật khẩu khởi tạo trùng nhau hoặc quá ngắn', async () => {
+  it('TC-A-07 không chấp nhận mật khẩu khởi tạo trùng nhau hoặc quá ngắn', async () => {
     await db.regulation.delete({ where: { id: 1 } })
     try {
       await expect(
@@ -36,7 +36,7 @@ describe('Đăng nhập', () => {
     }
   })
 
-  it('mật khẩu khởi tạo của nhân viên không đăng nhập được tài khoản quản lý', async () => {
+  it('TC-A-08 mật khẩu khởi tạo của nhân viên không đăng nhập được tài khoản quản lý', async () => {
     const result = await workstation().call('auth:login', { username: 'quanly', password: PASSWORDS.tiepnhan })
     expect(result.ok).toBe(false)
     expect((await workstation().call('auth:login', { username: 'quanly', password: PASSWORDS.quanly })).ok).toBe(true)

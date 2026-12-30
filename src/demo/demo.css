@@ -1,0 +1,49 @@
+/* Ghi chú nổi của bản chạy thử, không có trong ứng dụng thật. */
+.demo-note {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  display: grid;
+  gap: 6px;
+  max-width: 300px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background: #fff;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 8px 24px #251a2114;
+}
+.demo-note strong {
+  color: var(--ink);
+}
+.demo-note code {
+  color: var(--accent-dark);
+  font-weight: 600;
+}
+.demo-note div {
+  display: flex;
+  gap: 8px;
+}
+.demo-chip {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 50;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.demo-note button {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+@media print {
+  .demo-note,
+  .demo-chip {
+    display: none;
+  }
+}

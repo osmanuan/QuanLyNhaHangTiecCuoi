@@ -1,8 +1,44 @@
 // Màn hình cấu hình CSDL lần đầu, đăng nhập và đổi mật khẩu.
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import type { SessionUser } from '../../../shared/api'
+import { Logo } from '../components/Icon'
 import { Dialog, ErrorMessage, Field, NumberInput, SuccessMessage } from '../components/ui'
 import { call, unwrap, useAction } from '../lib/api'
+
+/** Khung hai cột của màn hình kết nối và đăng nhập: bên trái giới thiệu, bên phải là biểu mẫu. */
+function Gate({ children }: { children: ReactNode }) {
+  return (
+    <main className="gate">
+      <section className="gate-intro" aria-hidden="true">
+        <p className="brand">
+          <Logo />
+          <span>
+            Tiệc cưới
+            <small>Quản lý nhà hàng</small>
+          </span>
+        </p>
+        <div>
+          <p className="gate-title">
+            Mỗi sảnh, mỗi ca,
+            <br />
+            đúng một tiệc.
+          </p>
+          <p className="gate-text">
+            Nhận đặt tiệc, lập hóa đơn và theo dõi doanh thu của nhà hàng trên cùng một dữ liệu.
+          </p>
+        </div>
+        <svg className="rings" viewBox="0 0 400 220" fill="none">
+          <circle cx="150" cy="120" r="88" />
+          <circle cx="250" cy="120" r="88" />
+          <circle cx="150" cy="120" r="64" />
+          <circle cx="250" cy="120" r="64" />
+        </svg>
+        <p className="gate-foot">Ứng dụng nội bộ · Đồ án SE104</p>
+      </section>
+      <div className="gate-form">{children}</div>
+    </main>
+  )
+}
 
 export function DbSetup({ reason, onConnected }: { reason: string; onConnected: () => void }) {
   const [form, setForm] = useState({
@@ -21,9 +57,10 @@ export function DbSetup({ reason, onConnected }: { reason: string; onConnected: 
     })
   }
   return (
-    <main className="gate">
-      <form className="card" onSubmit={submit}>
+    <Gate>
+      <form onSubmit={submit}>
         <h1>Kết nối cơ sở dữ liệu</h1>
+        <p className="muted">Lần đầu mở trên máy này, hãy nhập thông tin máy chủ PostgreSQL của nhà hàng.</p>
         <ErrorMessage>{error ?? reason}</ErrorMessage>
         <Field label="Địa chỉ máy chủ" hint="Địa chỉ IP của máy chạy PostgreSQL trong mạng nội bộ">
           <input required value={form.host} onChange={(e) => setForm({ ...form, host: e.target.value })} />
@@ -44,11 +81,11 @@ export function DbSetup({ reason, onConnected }: { reason: string; onConnected: 
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
         </Field>
-        <button className="primary" disabled={busy}>
+        <button className="primary wide" disabled={busy}>
           {busy ? 'Đang kết nối…' : 'Kết nối'}
         </button>
       </form>
-    </main>
+    </Gate>
   )
 }
 
@@ -60,10 +97,10 @@ export function Login({ onLogin }: { onLogin: (user: SessionUser) => void }) {
     void run(async () => onLogin(await call('auth:login', form)))
   }
   return (
-    <main className="gate">
-      <form className="card" onSubmit={submit}>
-        <h1>Quản lý tiệc cưới</h1>
-        <p className="muted">Đăng nhập bằng tài khoản nội bộ</p>
+    <Gate>
+      <form onSubmit={submit}>
+        <h1>Đăng nhập</h1>
+        <p className="muted">Dùng tài khoản nội bộ do quản lý cấp.</p>
         <ErrorMessage>{error}</ErrorMessage>
         <Field label="Tên đăng nhập">
           <input
@@ -83,11 +120,11 @@ export function Login({ onLogin }: { onLogin: (user: SessionUser) => void }) {
             onChange={(e) => setForm({ ...form, password: e.target.value })}
           />
         </Field>
-        <button className="primary" disabled={busy}>
+        <button className="primary wide" disabled={busy}>
           {busy ? 'Đang đăng nhập…' : 'Đăng nhập'}
         </button>
       </form>
-    </main>
+    </Gate>
   )
 }
 

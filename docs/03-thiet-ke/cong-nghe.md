@@ -22,7 +22,8 @@ Cập nhật ngày 29/12/2026. Xem [các quyết định kiến trúc](kien-truc
 - ReactJS + TypeScript, build bằng Vite (`electron-vite`)
 - Điều hướng: React Router
 - Dữ liệu từ main process: hook `useQuery`, `useAction` tự viết trong [`api.ts`](../../src/renderer/src/lib/api.ts)
-- UI: CSS thuần, một file `styles.css`
+- UI: CSS thuần, một file `styles.css`. Bố cục theo bản CoffeeChain Admin của nhóm: thanh bên tối, khối nội dung chỉ dùng viền, bo góc 14px, màu nhấn đỏ rượu
+- Chữ Be Vietnam Pro (giấy phép SIL OFL 1.1) đóng gói sẵn trong `renderer/src/assets/fonts`, không tải từ Internet; biểu tượng là SVG tự vẽ trong `components/Icon.tsx`
 - Form: ô nhập HTML gốc, kiểm tra bằng Zod ở main process
 - Ngôn ngữ giao diện: tiếng Việt
 - Ngày giờ: `Intl`, múi giờ `Asia/Ho_Chi_Minh`

@@ -109,6 +109,7 @@ Dịch vụ `db` phải ở trạng thái `healthy`, câu truy vấn trả về 
 - Bản phát hành: trang GitHub Releases của kho mã, file `QuanLyTiecCuoi-Setup-1.0.0.exe`. Trang này chỉ có file sau khi nhóm đẩy tag phiên bản.
 - Bản thử: mục Artifacts của lần chạy CI, tên `bo-cai-windows`.
 - Tự tạo: `pnpm install` rồi `pnpm dist`, kết quả nằm trong `dist/`.
+- Xem giao diện không cần cài: `pnpm demo:html` tạo `dist/demo/index.html`, mở bằng trình duyệt. Đây là cùng giao diện React nhưng dữ liệu giả lập lưu trong trình duyệt, không có CSDL và không thay được bộ cài khi nghiệm thu.
 
 ### 3.2. Cài và kết nối
 
